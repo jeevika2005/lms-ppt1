@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learner's Hub - LMS Animated Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: #0f172a;
+            overflow: hidden;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            perspective: 2000px;
+        }
+
+        /* Slide Base Styles */
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 40px 60px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideReveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideReveal {
+            0% {
+                opacity: 0;
+                transform: translateX(100%) rotateY(45deg) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) rotateY(0) scale(1);
+            }
+        }
+
+        /* TITLE PAGE STYLES - ONLY FOR SLIDE 1 */
+        .title-page {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title-page::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255,255,255,0.1) 20px,
+                rgba(255,255,255,0.1) 40px
+            );
+            animation: bgMove 20s linear infinite;
+        }
+
+        @keyframes bgMove {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .title-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 50px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            animation: titlePop 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 80vh;
+        }
+
+        @keyframes titlePop {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-10deg);
+            }
+            50% {
+                transform: scale(1.1) rotate(2deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        .title-content h1 {
+            font-size: 72px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: skew(0deg, 0deg); }
+            95% { transform: skew(5deg, 2deg); }
+            96% { transform: skew(-5deg, -2deg); }
+            97% { transform: skew(3deg, 1deg); }
+        }
+
+        /* Navigation Bar - IMPROVED STYLING */
+        .nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: navFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes navFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .nav button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(102,126,234,0.3);
+        }
+
+        .nav button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.5);
+        }
+
+        .nav span {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Image Containers */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+            perspective: 1000px;
+        }
+
+        .image-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.2);
+            transform-style: preserve-3d;
+            animation: cardFloat 6s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+            25% { transform: translateY(-10px) rotateX(2deg) rotateY(2deg); }
+            75% { transform: translateY(10px) rotateX(-2deg) rotateY(-2deg); }
+        }
+
+        .image-card:hover {
+            animation-play-state: paused;
+            transform: scale(1.05) rotateY(5deg);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            border-color: #fff;
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            background: #1e293b;
+            transition: all 0.5s;
+        }
+
+        .image-caption {
+            padding: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid rgba(255,255,255,0.2);
+            animation: cardAppear 0.8s ease-out;
+        }
+
+        @keyframes cardAppear {
+            0% {
+                opacity: 0;
+                transform: translateX(-50px) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        h2 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            animation: lineWidth 2s ease-in-out infinite;
+        }
+
+        @keyframes lineWidth {
+            0%, 100% { width: 0; left: 0; }
+            50% { width: 100%; left: 0; }
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        ul li::before {
+            content: '✨';
+            position: absolute;
+            left: 0;
+            color: #ffd700;
+        }
+
+        /* Tech Tags */
+        .tech-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            margin: 3px;
+            font-size: 13px;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff6b6b);
+            animation: progressFill 2s ease-out forwards;
+        }
+
+        @keyframes progressFill {
+            from { width: 0; }
+            to { width: 75%; }
+        }
+
+        /* Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: particleFloat 10s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Code Blocks */
+        pre {
+            background: #1e293b;
+            color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+
+        /* Floating Animation */
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="presentation">
+        <!-- SLIDE 1: Title Page -->
+        <div class="slide active title-page" id="slide1">
+            <div class="title-content floating">
+                <h1>LEARNER'S HUB</h1>
+                <div style="font-size: 24px; color: #667eea; margin: 15px 0;">A Comprehensive Learning Management System</div>
+                <h3 style="color: #764ba2; margin: 20px 0;">FULL STACK DEVELOPMENT PROJECT</h3>
+                
+               
+                    <div style="font-size: 22px;color:#764ba2; margin: 10px 0;"><strong>JEEVIKA G L</strong> (731122205020)</div>
+                    <div style="font-size: 22px; color:#764ba2; margin: 10px 0;"><strong>SUVETHARANI C</strong> (731122205056)</div>
+              
+                
+                <div style="font-size: 20px;color:#764ba2; margin: 20px 0;">
+                    DEPARTMENT OF INFORMATION TECHNOLOGY
+                </div>
+                
+                <div style="font-size: 18px;color:#764ba2; margin: 20px 0;">
+                    GOVERNMENT COLLEGE OF ENGINEERING, ERODE - 638316<br>
+                    ANNA UNIVERSITY: CHENNAI 600 025
+                </div>
+                
+                <div style="font-size: 24px; color: #764ba2; margin-top: 30px;">
+                    05 MARCH 2026
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Abstract & Introduction -->
+        <div class="slide" id="slide2">
+            <h2>📌 ABSTRACT & INTRODUCTION</h2>
+            
+            <div class="content-card" style="margin-bottom: 20px;">
+                <p style="line-height: 1.6;">This project presents the design and development of a web-based Learning Management System (Learner's Hub) aimed at simplifying and enhancing the teaching–learning process in educational institutions.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="content-card">
+                    <h4 style="color: #ffd700;">❌ Traditional Challenges</h4>
+                    <ul>
+                        <li>Manual attendance & paper-based work</li>
+                        <li>No remote access to resources</li>
+                        <li>Poor communication</li>
+                        <li>Disorganized content</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <h4 style="color: #4ade80;">✅ LMS Solutions</h4>
+                    <ul>
+                        <li>Centralized course management</li>
+                        <li>24/7 accessibility</li>
+                        <li>Real-time communication</li>
+                        <li>Organized content delivery</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 75%;"></div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Tech Stack -->
+        <div class="slide" id="slide3">
+            <h2>⚙️ TECHNOLOGY STACK</h2>
+            
+            <div class="grid-2">
+                <div class="content-card">
+                    <h4>Frontend</h4>
+                    <div>
+                        <span class="tech-tag">React.js</span>
+                        <span class="tech-tag">React Router</span>
+                        <span class="tech-tag">Axios</span>
+                        <span class="tech-tag">Tailwind CSS</span>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <h4>Backend</h4>
+                    <div>
+                        <span class="tech-tag">Node.js</span>
+                        <span class="tech-tag">Express.js</span>
+                        <span class="tech-tag">MongoDB</span>
+                        <span class="tech-tag">JWT</span>
+                        <span class="tech-tag">Socket.IO</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="content-card">
+                    <h4>Hardware Requirements</h4>
+                    <ul>
+                        <li>Processor: Dual-core or higher</li>
+                        <li>RAM: 4 GB minimum</li>
+                        <li>Storage: 2 GB free space</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <h4>Software Requirements</h4>
+                    <ul>
+                        <li>Node.js (v18+)</li>
+                        <li>MongoDB</li>
+                        <li>VS Code</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Directory Structure -->
+        <div class="slide" id="slide4">
+            <h2>📁 DIRECTORY STRUCTURE</h2>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="picture1.png" alt="Backend Structure" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EBackend Structure%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Backend Directory Structure</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture2.png" alt="Frontend Structure" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EFrontend Structure%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Frontend Directory Structure</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Programming Modules -->
+        <div class="slide" id="slide5">
+            <h2>💻 PROGRAMMING MODULES</h2>
+            
+            <div class="grid-2">
+                <div class="content-card">
+                    <h4>Frontend - App.js</h4>
+                    <pre>
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Login from "./pages/Login";
+
+function App() {
+  return (
+    &lt;BrowserRouter&gt;
+      &lt;Routes&gt;
+        &lt;Route path="/" element={&lt;Login /&gt;} /&gt;
+        &lt;Route path="/student/*" element={&lt;StudentHome /&gt;} /&gt;
+        &lt;Route path="/instructor/*" element={&lt;InstructorHome /&gt;} /&gt;
+      &lt;/Routes&gt;
+    &lt;/BrowserRouter&gt;
+  );
+}</pre>
+                </div>
+                <div class="content-card">
+                    <h4>Backend - server.js</h4>
+                    <pre>
+const express = require("express");
+const mongoose = require("mongoose");
+const { Server } = require("socket.io");
+
+io.on("connection", (socket) => {
+  socket.on("sendMessage", (data) => {
+    io.to(data.receiverId).emit("receiveMessage", data);
+  });
+});</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: User Management -->
+        <div class="slide" id="slide6">
+            <h2>👥 USER MANAGEMENT</h2>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="picture3.png" alt="Student Registration" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EStudent Registration%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Student Registration</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture4.png" alt="Instructor Registration" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EInstructor Registration%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Instructor Registration</div>
+                </div>
+            </div>
+
+            <div class="content-card" style="margin-top: 20px;">
+                <h4>User Schema</h4>
+                <pre>
+const userSchema = {
+  name: String,
+  email: String,
+  role: ["student", "instructor"],
+  password: String
+};</pre>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Instructor Dashboard -->
+        <div class="slide" id="slide7">
+            <h2>👨‍🏫 INSTRUCTOR DASHBOARD</h2>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="picture6.png" alt="Instructor Dashboard" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EInstructor Dashboard%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Instructor Main View</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture7.png" alt="Student Analytics" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EStudent Analytics%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Student Analytics</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture10.png" alt="Student Management" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EStudent Management%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Student Management</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Student Dashboard -->
+        <div class="slide" id="slide8">
+            <h2>👩‍🎓 STUDENT DASHBOARD</h2>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="picture8.png" alt="Student Dashboard" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EStudent Dashboard%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Student Dashboard</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture9.png" alt="Progress Tracking" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EProgress Tracking%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Progress Tracking</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Course & Message Management -->
+        <div class="slide" id="slide9">
+            <h2>📚 COURSE & MESSAGE MANAGEMENT</h2>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="picture12.png" alt="Course List" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3ECourse List%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Course List</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture13.png" alt="Materials Upload" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EMaterials Upload%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Materials Upload</div>
+                </div>
+                <div class="image-card">
+                    <img src="picture14.png" alt="Chat Interface" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'14\'%3EChat Interface%3C/text%3E%3C/svg%3E'">
+                    <div class="image-caption">Chat Interface</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 20px;">
+                <div class="content-card">
+                    <h4>Course Schema</h4>
+                    <pre>
+{
+  name: String,
+  instructor: ObjectId,
+  students: [ObjectId]
+}</pre>
+                </div>
+                <div class="content-card">
+                    <h4>Message Schema</h4>
+                    <pre>
+{
+  sender: ObjectId,
+  receiver: ObjectId,
+  text: String
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Conclusion -->
+        <div class="slide" id="slide10">
+            <h2>🎯 CONCLUSION</h2>
+            
+            <div class="grid-2">
+                <div class="content-card">
+                    <h4>Achievements</h4>
+                    <ul>
+                        <li>Centralized platform for courses</li>
+                        <li>Secure JWT authentication</li>
+                        <li>Real-time messaging</li>
+                        <li>Role-based access control</li>
+                    </ul>
+                </div>
+                <div class="content-card">
+                    <h4>References</h4>
+                    <ul>
+                        <li>React.js - reactjs.org</li>
+                        <li>Node.js - nodejs.org</li>
+                        <li>MongoDB - mongodb.com</li>
+                        <li>Socket.IO - socket.io</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="content-card" style="margin-top: 30px; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h3 style="color: white; font-size: 32px;">✨ THANK YOU! ✨</h3>
+                <p style="color: white; font-size: 18px;">JEEVIKA G L & SUVETHARANI C</p>
+                <p style="color: white;">Government College of Engineering, Erode</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation - FIXED VERSION -->
+    <div class="nav">
+        <button onclick="changeSlide(-1)">◀ Prev</button>
+        <span id="slideCounter">1 / 10</span>
+        <button onclick="changeSlide(1)">Next ▶</button>
+    </div>
+
+    <script>
+        // Create particles
+        function createParticles() {
+            const particles = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particles.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Slide navigation
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        const counter = document.getElementById('slideCounter');
+
+        // Show first slide
+        slides[currentSlide].classList.add('active');
+
+        function changeSlide(direction) {
+            // Remove active class from current slide
+            slides[currentSlide].classList.remove('active');
+            
+            // Calculate new slide index
+            currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+            
+            // Add active class to new slide
+            slides[currentSlide].classList.add('active');
+            
+            // Update counter
+            counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
